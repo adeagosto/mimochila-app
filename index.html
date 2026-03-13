@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>MiMochila 🎒</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#FF6B35">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<meta name="apple-mobile-web-app-title" content="MiMochila">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FDF0F5;
+    --card: #FFFFFF;
+    --text: #1A1A2E;
+    --text-soft: #6B6B80;
+    --border: #E8E2DA;
+    --accent: #FF6B35;
+    --accent-light: #FFF0EB;
+    --green: #27AE60;
+    --green-light: #E8F8EE;
+    --blue: #3498DB;
+    --blue-light: #EBF5FB;
+    --purple: #8E44AD;
+    --purple-light: #F4ECF7;
+    --yellow: #F39C12;
+    --yellow-light: #FEF9E7;
+    --red: #E74C3C;
+    --red-light: #FDEDEC;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Nunito Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 90px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--card);
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .topbar-title { font-family: 'Nunito', sans-serif; font-size: 22px; font-weight: 900; color: var(--text); }
+  .topbar-title span { color: var(--accent); }
+  .topbar-date { font-size: 12px; color: var(--text-soft); font-weight: 600; }
+
+  /* ── BOTTOM NAV ── */
+  .bottomnav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .nav-btn {
+    flex: 1; padding: 12px 0 10px;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    background: none; border: none; cursor: pointer;
+    color: var(--text-soft); font-size: 10px; font-family: 'Nunito', sans-serif; font-weight: 700;
+    transition: color 0.2s;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn svg { width: 22px; height: 22px; }
+
+  /* ── PAGES ── */
+  .page { display: none; padding: 16px; }
+  .page.active { display: block; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, var(--accent) 0%, #FF9A5C 100%);
+    border-radius: var(--radius);
+    padding: 20px;
+    color: white;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '🎒';
+    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+    font-size: 56px; opacity: 0.3;
+  }
+  .hero-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; opacity: 0.8; }
+  .hero-day { font-family: 'Nunito', sans-serif; font-size: 28px; font-weight: 900; line-height: 1.1; margin: 4px 0; }
+  .hero-count { font-size: 14px; opacity: 0.9; font-weight: 600; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px; font-weight: 800;
+    color: var(--text);
+    margin: 20px 0 10px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* ── SUBJECT CHIP ── */
+  .subject-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .subject-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .subject-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .subject-name { font-weight: 700; font-size: 15px; flex: 1; }
+  .subject-time { font-size: 12px; color: var(--text-soft); font-weight: 600; }
+
+  /* ── MATERIAL CHIPS ── */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 12px; font-weight: 600;
+    color: var(--text-soft);
+    display: flex; align-items: center; gap: 4px;
+  }
+  .chip.highlight { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+
+  /* ── TASK ITEM ── */
+  .task-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .task-item:last-child { border-bottom: none; }
+  .task-check {
+    width: 20px; height: 20px; border-radius: 6px;
+    border: 2px solid var(--border);
+    flex-shrink: 0; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; margin-top: 1px;
+  }
+  .task-check.done { background: var(--green); border-color: var(--green); }
+  .task-info { flex: 1; }
+  .task-title { font-size: 14px; font-weight: 700; }
+  .task-title.done { text-decoration: line-through; color: var(--text-soft); }
+  .task-meta { font-size: 11px; color: var(--text-soft); margin-top: 2px; font-weight: 600; }
+  .task-due { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 10px; margin-top: 4px; display: inline-block; }
+  .task-due.urgent { background: var(--red-light); color: var(--red); }
+  .task-due.soon { background: var(--yellow-light); color: var(--yellow); }
+  .task-due.ok { background: var(--green-light); color: var(--green); }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    text-align: center; padding: 40px 20px;
+    color: var(--text-soft);
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-text { font-size: 14px; font-weight: 600; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    background: var(--accent); color: white;
+    border: none; border-radius: 12px;
+    padding: 12px 20px; font-size: 14px; font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer; transition: transform 0.1s, opacity 0.2s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:active { transform: scale(0.97); opacity: 0.9; }
+  .btn.full { width: 100%; justify-content: center; }
+  .btn.secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .btn.danger { background: var(--red-light); color: var(--red); }
+  .btn.small { padding: 8px 14px; font-size: 12px; border-radius: 8px; }
+
+  /* ── FORM ── */
+  .form-group { margin-bottom: 14px; }
+  label { display: block; font-size: 12px; font-weight: 800; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  input, select, textarea {
+    width: 100%; padding: 12px 14px;
+    border: 1.5px solid var(--border); border-radius: 10px;
+    font-size: 14px; font-family: 'Nunito Sans', sans-serif; font-weight: 600;
+    background: var(--bg); color: var(--text);
+    outline: none; transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: none; height: 70px; }
+
+  /* ── COLOR PICKER ── */
+  .color-options { display: flex; gap: 8px; flex-wrap: wrap; }
+  .color-opt {
+    width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+    border: 3px solid transparent; transition: border-color 0.2s;
+  }
+  .color-opt.selected { border-color: var(--text); }
+
+  /* ── DAYS SELECTOR ── */
+  .days-row { display: flex; gap: 6px; }
+  .day-btn {
+    flex: 1; padding: 8px 0; border-radius: 8px; font-size: 12px; font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    border: 1.5px solid var(--border); background: var(--bg); cursor: pointer;
+    color: var(--text-soft); transition: all 0.2s;
+  }
+  .day-btn.selected { background: var(--accent); border-color: var(--accent); color: white; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.4); z-index: 200;
+    align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--card); border-radius: 20px 20px 0 0;
+    padding: 20px; width: 100%; max-width: 480px;
+    max-height: 85vh; overflow-y: auto;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-title {
+    font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 900;
+    margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .modal-close { background: var(--bg); border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+
+  /* ── SUBJECT LIST (settings) ── */
+  .subject-setting-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px; background: var(--bg); border-radius: 10px; margin-bottom: 8px;
+  }
+  .subject-setting-name { flex: 1; font-weight: 700; font-size: 14px; }
+  .badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--blue-light); color: var(--blue); }
+
+  /* ── TABS ── */
+  .tabs { display: flex; background: var(--bg); border-radius: 10px; padding: 3px; margin-bottom: 14px; }
+  .tab { flex: 1; padding: 8px; border-radius: 8px; border: none; background: none; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; color: var(--text-soft); transition: all 0.2s; }
+  .tab.active { background: var(--card); color: var(--text); box-shadow: var(--shadow); }
+
+  /* ── FORGOTTEN ── */
+  .forgotten-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .forgotten-row:last-child { border-bottom: none; }
+  .warn-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--yellow-light); color: var(--yellow); }
+  .danger-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: var(--red-light); color: var(--red); }
+
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+  /* ── SUMMARY LIST ── */
+  .summary-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .summary-item:last-child { border-bottom: none; }
+  .summary-icon { font-size: 20px; }
+  .summary-name { font-weight: 700; font-size: 14px; flex: 1; }
+  .summary-for { font-size: 11px; color: var(--text-soft); font-weight: 600; }
+
+  .pill { display: inline-flex; align-items: center; gap: 4px; background: var(--accent-light); color: var(--accent); border-radius: 20px; padding: 4px 10px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+
+  /* ── LOGIN ── */
+  #login-screen {
+    display: none; position: fixed; inset: 0;
+    background: var(--bg); z-index: 300;
+    flex-direction: column; align-items: center; justify-content: center;
+    padding: 32px 24px;
+  }
+  #login-screen.visible { display: flex; }
+  .login-logo { font-size: 64px; margin-bottom: 8px; }
+  .login-title { font-family: 'Nunito', sans-serif; font-size: 32px; font-weight: 900; color: var(--text); margin-bottom: 4px; }
+  .login-title span { color: var(--accent); }
+  .login-sub { font-size: 14px; color: var(--text-soft); font-weight: 600; margin-bottom: 36px; }
+  .login-card { background: var(--card); border-radius: 20px; padding: 24px; width: 100%; max-width: 380px; box-shadow: 0 8px 32px rgba(0,0,0,0.10); border: 1px solid var(--border); }
+  .login-card h2 { font-family: 'Nunito', sans-serif; font-size: 18px; font-weight: 900; margin-bottom: 18px; color: var(--text); }
+  .login-error { background: var(--red-light); color: var(--red); border-radius: 8px; padding: 10px 14px; font-size: 13px; font-weight: 700; margin-bottom: 14px; display: none; }
+  .login-error.visible { display: block; }
+  .login-switch { text-align: center; margin-top: 16px; font-size: 13px; color: var(--text-soft); font-weight: 600; }
+  .login-switch a { color: var(--accent); font-weight: 800; cursor: pointer; text-decoration: none; }
+
+  /* ── TOPBAR AVATAR ── */
+  .topbar-user { display: flex; align-items: center; gap: 8px; }
+  .topbar-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 900; color: white; cursor: pointer; flex-shrink: 0; }
+  .topbar-username { font-size: 13px; font-weight: 800; color: var(--text); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen" class="visible">
+  <div class="login-logo">🎒</div>
+  <div class="login-title">Mi<span>Mochila</span></div>
+  <div class="login-sub">Tu mochila preparada cada noche</div>
+  <div class="login-card">
+    <h2 id="login-card-title">Iniciar sesión</h2>
+    <div class="login-error" id="login-error"></div>
+    <div class="form-group">
+      <label>Nombre de usuario</label>
+      <input type="text" id="login-user" placeholder="Ej: juan123" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="login-pass" placeholder="Tu contraseña" autocomplete="current-password">
+    </div>
+    <!-- Campos solo para registro -->
+    <div id="register-extra" style="display:none">
+      <div class="form-group">
+        <label>Curso (opcional)</label>
+        <input type="text" id="login-curso" placeholder="Ej: 3° Bachillerato">
+      </div>
+      <div class="form-group">
+        <label>Instituto (opcional)</label>
+        <input type="text" id="login-instituto" placeholder="Ej: Liceo 5">
+      </div>
+      <div class="form-group">
+        <label>Foto de perfil (opcional)</label>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div id="preview-foto-perfil-reg" style="width:56px;height:56px;border-radius:50%;background:var(--bg);border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;overflow:hidden;">👤</div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+            <input type="file" id="input-perfil-foto-reg" accept="image/*" style="display:none" onchange="previewFotoPerfil(this,'preview-foto-perfil-reg')">
+            <input type="file" id="input-perfil-camara-reg" accept="image/*" capture="user" style="display:none" onchange="previewFotoPerfil(this,'preview-foto-perfil-reg')">
+            <div style="display:flex;gap:6px;">
+              <button class="btn secondary small" style="flex:1" onclick="document.getElementById('input-perfil-camara-reg').click()">📷 Cámara</button>
+              <button class="btn secondary small" style="flex:1" onclick="document.getElementById('input-perfil-foto-reg').click()">🖼️ Galería</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="btn full" id="login-btn" onclick="doLogin()">Entrar</button>
+    <div class="login-switch" id="login-switch-text">
+      ¿No tenés cuenta? <a onclick="toggleLoginMode()">Registrarse</a>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PERFIL -->
+<div class="modal-overlay" id="modal-perfil">
+  <div class="modal">
+    <div class="modal-title">
+      Mi perfil
+      <button class="modal-close" onclick="closeModal('modal-perfil')">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:20px;">
+      <div id="preview-foto-perfil" style="width:80px;height:80px;border-radius:50%;background:var(--bg);border:3px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:36px;overflow:hidden;margin-bottom:12px;">👤</div>
+      <input type="file" id="input-perfil-foto" accept="image/*" style="display:none" onchange="previewFotoPerfil(this,'preview-foto-perfil')">
+      <input type="file" id="input-perfil-camara" accept="image/*" capture="user" style="display:none" onchange="previewFotoPerfil(this,'preview-foto-perfil')">
+      <div style="display:flex;gap:6px;">
+        <button class="btn secondary small" onclick="document.getElementById('input-perfil-camara').click()">📷 Cámara</button>
+        <button class="btn secondary small" onclick="document.getElementById('input-perfil-foto').click()">🖼️ Galería</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Nombre de usuario</label>
+      <input type="text" id="perfil-username" disabled style="opacity:0.6">
+    </div>
+    <div class="form-group">
+      <label>Curso</label>
+      <input type="text" id="perfil-curso" placeholder="Ej: 3° Bachillerato">
+    </div>
+    <div class="form-group">
+      <label>Instituto</label>
+      <input type="text" id="perfil-instituto" placeholder="Ej: Liceo 5">
+    </div>
+    <button class="btn full" onclick="savePerfil()">Guardar perfil</button>
+    <button class="btn secondary full" style="margin-top:8px;" onclick="closeModal('modal-perfil');confirmLogout()">Cerrar sesión</button>
+  </div>
+</div>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-title">Mi<span>Mochila</span> 🎒</div>
+  <div class="topbar-user">
+    <div class="topbar-username" id="topbar-username"></div>
+    <div class="topbar-avatar" id="topbar-avatar" onclick="openModalPerfil()" title="Mi perfil"></div>
+  </div>
+</div>
+
+<!-- PAGES -->
+<div id="page-home" class="page active">
+  <div id="home-content"></div>
+</div>
+
+<div id="page-tareas" class="page">
+  <div id="tareas-content"></div>
+</div>
+
+<div id="page-horario" class="page">
+  <div id="horario-content"></div>
+</div>
+
+<div id="page-materias" class="page">
+  <div id="materias-content"></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottomnav">
+  <button class="nav-btn active" onclick="goTo('home')" id="nav-home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+    Mañana
+  </button>
+  <button class="nav-btn" onclick="goTo('tareas')" id="nav-tareas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg>
+    Tareas
+  </button>
+  <button class="nav-btn" onclick="goTo('horario')" id="nav-horario">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Horario
+  </button>
+  <button class="nav-btn" onclick="goTo('materias')" id="nav-materias">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+    Materias
+  </button>
+</nav>
+
+<!-- MODAL NUEVA MATERIA -->
+<div class="modal-overlay" id="modal-materia">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modal-materia-title">Nueva materia</span>
+      <button class="modal-close" onclick="closeModal('modal-materia')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Nombre</label>
+      <input type="text" id="input-materia-nombre" placeholder="Ej: Matemáticas">
+    </div>
+    <div class="form-group">
+      <label>Color</label>
+      <div class="color-options" id="color-options"></div>
+    </div>
+    <div class="form-group">
+      <label>Días en que tenés esta materia</label>
+      <div class="days-row">
+        <button class="day-btn" data-day="1" onclick="toggleDay(this)">Lu</button>
+        <button class="day-btn" data-day="2" onclick="toggleDay(this)">Ma</button>
+        <button class="day-btn" data-day="3" onclick="toggleDay(this)">Mi</button>
+        <button class="day-btn" data-day="4" onclick="toggleDay(this)">Ju</button>
+        <button class="day-btn" data-day="5" onclick="toggleDay(this)">Vi</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Horario</label>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <input type="time" id="input-materia-hora-inicio" style="flex:1">
+        <span style="font-size:13px;color:var(--text-soft);font-weight:700;">a</span>
+        <input type="time" id="input-materia-hora-fin" style="flex:1">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Materiales necesarios (uno por línea)</label>
+      <textarea id="input-materia-materiales" placeholder="Cuaderno&#10;Libro de texto&#10;Calculadora"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Profesor/a (opcional)</label>
+      <input type="text" id="input-materia-profesor" placeholder="Ej: Prof. García">
+    </div>
+    <div class="form-group">
+      <label>Foto del profesor/a (opcional)</label>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div id="preview-foto-profe" style="width:56px;height:56px;border-radius:50%;background:var(--bg);border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;overflow:hidden;">👤</div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:6px;">
+          <input type="file" id="input-materia-foto" accept="image/*" style="display:none" onchange="previewFoto(this)">
+          <input type="file" id="input-materia-camara" accept="image/*" capture="environment" style="display:none" onchange="previewFoto(this)">
+          <div style="display:flex;gap:6px;">
+            <button class="btn secondary small" style="flex:1" onclick="document.getElementById('input-materia-camara').click()">📷 Cámara</button>
+            <button class="btn secondary small" style="flex:1" onclick="document.getElementById('input-materia-foto').click()">🖼️ Galería</button>
+          </div>
+          <div style="font-size:11px;color:var(--text-soft);">Tocá para sacar una foto o elegir de la galería</div>
+        </div>
+      </div>
+    </div>
+    <input type="hidden" id="editing-materia-id">
+    <button class="btn full" onclick="saveMateria()">Guardar materia</button>
+  </div>
+</div>
+
+<!-- MODAL NUEVA TAREA -->
+<div class="modal-overlay" id="modal-tarea">
+  <div class="modal">
+    <div class="modal-title">
+      Nueva tarea
+      <button class="modal-close" onclick="closeModal('modal-tarea')">✕</button>
+    </div>
+    <div class="form-group">
+      <label>Descripción</label>
+      <input type="text" id="input-tarea-titulo" placeholder="Ej: Ejercicios pág. 45">
+    </div>
+    <div class="form-group">
+      <label>Materia</label>
+      <select id="input-tarea-materia"></select>
+    </div>
+    <div class="form-group">
+      <label>Fecha de entrega</label>
+      <input type="date" id="input-tarea-fecha">
+    </div>
+    <button class="btn full" onclick="saveTarea()">Agregar tarea</button>
+  </div>
+</div>
+
+<!-- MODAL REGISTRAR OLVIDO -->
+<div class="modal-overlay" id="modal-olvido">
+  <div class="modal">
+    <div class="modal-title">
+      ¿Qué olvidaste? 😬
+      <button class="modal-close" onclick="closeModal('modal-olvido')">✕</button>
+    </div>
+    <p style="font-size:13px;color:var(--text-soft);margin-bottom:14px;font-weight:600;">Registrarlo ayuda a detectar qué materiales olvidás seguido.</p>
+    <div id="olvido-list"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  SUPABASE CONFIG
+// ══════════════════════════════════════════
+const SUPABASE_URL = 'https://rvuqiofxxojsncewrgbr.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ2dXFpb2Z4eG9qc25jZXdyZ2JyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMzMzUxMzYsImV4cCI6MjA4ODkxMTEzNn0.oUMGS2Y_ZFhm7O6fcVzsA4vlvlo2ZKeSQyheQObTlVw';
+
+async function sbFetch(path, options = {}) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      'Prefer': options.prefer || 'return=representation',
+      ...(options.headers || {})
+    }
+  });
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(err);
+  }
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+const sb = {
+  get: (table, query='') => sbFetch(`${table}?${query}`),
+  post: (table, body) => sbFetch(table, { method: 'POST', body: JSON.stringify(body) }),
+  patch: (table, query, body) => sbFetch(`${table}?${query}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  delete: (table, query) => sbFetch(`${table}?${query}`, { method: 'DELETE', prefer: 'return=minimal' }),
+};
+
+// ══════════════════════════════════════════
+//  DATOS Y STORAGE
+// ══════════════════════════════════════════
+const SESSION_KEY = 'mimochila_session';
+const COLORS = ['#E74C3C','#E67E22','#F1C40F','#27AE60','#1ABC9C','#3498DB','#9B59B6','#E91E8C','#FF6B35','#607D8B'];
+const DAYS_NAMES = ['','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const DAYS_SHORT = ['','Lu','Ma','Mi','Ju','Vi','Sa','Do'];
+
+// ── AUTH ──
+function getSession() {
+  try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { return null; }
+}
+function setSession(user) { localStorage.setItem(SESSION_KEY, JSON.stringify(user)); }
+function clearSession() { localStorage.removeItem(SESSION_KEY); }
+
+let loginMode = 'login';
+let currentUser = null; // { id, username }
+
+function toggleLoginMode() {
+  loginMode = loginMode === 'login' ? 'register' : 'login';
+  const isReg = loginMode === 'register';
+  document.getElementById('login-card-title').textContent = isReg ? 'Crear cuenta' : 'Iniciar sesión';
+  document.getElementById('login-btn').textContent = isReg ? 'Registrarse' : 'Entrar';
+  document.getElementById('login-switch-text').innerHTML = isReg
+    ? '¿Ya tenés cuenta? <a onclick="toggleLoginMode()">Iniciar sesión</a>'
+    : '¿No tenés cuenta? <a onclick="toggleLoginMode()">Registrarse</a>';
+  document.getElementById('register-extra').style.display = isReg ? 'block' : 'none';
+  showLoginError('');
+}
+
+function showLoginError(msg) {
+  const el = document.getElementById('login-error');
+  el.textContent = msg;
+  el.classList.toggle('visible', !!msg);
+}
+
+function setLoginLoading(loading) {
+  const btn = document.getElementById('login-btn');
+  btn.textContent = loading ? '...' : (loginMode === 'register' ? 'Registrarse' : 'Entrar');
+  btn.disabled = loading;
+}
+
+async function doLogin() {
+  const username = document.getElementById('login-user').value.trim().toLowerCase();
+  const pass = document.getElementById('login-pass').value;
+  if (!username || !pass) return showLoginError('Completá usuario y contraseña.');
+  if (username.length < 3) return showLoginError('El usuario debe tener al menos 3 caracteres.');
+  if (pass.length < 4) return showLoginError('La contraseña debe tener al menos 4 caracteres.');
+
+  setLoginLoading(true);
+  try {
+    const hash = simpleHash(pass);
+    if (loginMode === 'register') {
+      const existing = await sb.get('users', `username=eq.${encodeURIComponent(username)}&select=id`);
+      if (existing && existing.length > 0) {
+        setLoginLoading(false);
+        return showLoginError('Ese usuario ya existe. Elegí otro nombre.');
+      }
+      const curso = document.getElementById('login-curso').value.trim() || null;
+      const instituto = document.getElementById('login-instituto').value.trim() || null;
+      const created = await sb.post('users', { username, password_hash: hash, curso, instituto });
+      const user = created[0];
+      // Subir foto de perfil si eligió una
+      const fotoFile = document.getElementById('input-perfil-foto-reg').files[0] ||
+                       document.getElementById('input-perfil-camara-reg').files[0];
+      if (fotoFile) {
+        const fotoUrl = await uploadFotoPerfil(fotoFile, user.id);
+        await sb.patch('users', `id=eq.${user.id}`, { foto_perfil: fotoUrl });
+        user.foto_perfil = fotoUrl;
+      }
+      user.curso = curso; user.instituto = instituto;
+      setSession(user);
+      currentUser = user;
+      enterApp(user);
+    } else {
+      const found = await sb.get('users', `username=eq.${encodeURIComponent(username)}&select=id,username,password_hash,foto_perfil,curso,instituto`);
+      if (!found || found.length === 0) {
+        setLoginLoading(false);
+        return showLoginError('Usuario no encontrado. ¿Querés registrarte?');
+      }
+      if (found[0].password_hash !== hash) {
+        setLoginLoading(false);
+        return showLoginError('Contraseña incorrecta.');
+      }
+      const user = { id: found[0].id, username: found[0].username, foto_perfil: found[0].foto_perfil, curso: found[0].curso, instituto: found[0].instituto };
+      setSession(user);
+      currentUser = user;
+      enterApp(user);
+    }
+  } catch(e) {
+    setLoginLoading(false);
+    showLoginError('Error de conexión. Verificá tu internet.');
+    console.error(e);
+  }
+}
+
+function simpleHash(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0;
+  }
+  return hash.toString(36);
+}
+
+function enterApp(user) {
+  setLoginLoading(false);
+  document.getElementById('login-screen').classList.remove('visible');
+  const avatar = document.getElementById('topbar-avatar');
+  if (user.foto_perfil) {
+    avatar.innerHTML = `<img src="${user.foto_perfil}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+  } else {
+    avatar.textContent = user.username.charAt(0).toUpperCase();
+  }
+  document.getElementById('topbar-username').textContent = user.username;
+  requestNotificationPermission();
+  renderHome();
+  // Si no tiene curso ni instituto ni foto, mostrar modal de perfil
+  if (!user.foto_perfil && !user.curso && !user.instituto) {
+    setTimeout(() => openModalPerfil(), 600);
+  }
+}
+
+function previewFotoPerfil(input, previewId) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById(previewId).innerHTML =
+      `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function uploadFotoPerfil(file, userId) {
+  const ext = file.name.split('.').pop();
+  const path = `${userId}/perfil.${ext}`;
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/fotos-perfil/${path}`, {
+    method: 'POST',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': file.type,
+      'x-upsert': 'true'
+    },
+    body: file
+  });
+  if (!res.ok) throw new Error('Error subiendo foto de perfil');
+  return `${SUPABASE_URL}/storage/v1/object/public/fotos-perfil/${path}`;
+}
+
+async function openModalPerfil() {
+  document.getElementById('perfil-username').value = currentUser.username;
+  document.getElementById('perfil-curso').value = currentUser.curso || '';
+  document.getElementById('perfil-instituto').value = currentUser.instituto || '';
+  document.getElementById('input-perfil-foto').value = '';
+  document.getElementById('input-perfil-camara').value = '';
+  const preview = document.getElementById('preview-foto-perfil');
+  preview.innerHTML = currentUser.foto_perfil
+    ? `<img src="${currentUser.foto_perfil}" style="width:100%;height:100%;object-fit:cover;">`
+    : '👤';
+  document.getElementById('modal-perfil').classList.add('open');
+}
+
+async function savePerfil() {
+  const curso = document.getElementById('perfil-curso').value.trim() || null;
+  const instituto = document.getElementById('perfil-instituto').value.trim() || null;
+  const fotoFile = document.getElementById('input-perfil-foto').files[0] ||
+                   document.getElementById('input-perfil-camara').files[0];
+  try {
+    const payload = { curso, instituto };
+    if (fotoFile) {
+      const fotoUrl = await uploadFotoPerfil(fotoFile, currentUser.id);
+      payload.foto_perfil = fotoUrl;
+      currentUser.foto_perfil = fotoUrl;
+    }
+    await sb.patch('users', `id=eq.${currentUser.id}`, payload);
+    currentUser.curso = curso;
+    currentUser.instituto = instituto;
+    setSession(currentUser);
+    // Actualizar avatar
+    const avatar = document.getElementById('topbar-avatar');
+    if (currentUser.foto_perfil) {
+      avatar.innerHTML = `<img src="${currentUser.foto_perfil}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+    }
+    closeModal('modal-perfil');
+  } catch(e) {
+    console.error(e);
+    alert('Error al guardar el perfil.');
+  }
+}
+
+async function requestNotificationPermission() {
+  if (!('Notification' in window)) return;
+  if (Notification.permission === 'default') {
+    await Notification.requestPermission();
+  }
+  scheduleNightlyNotification();
+}
+
+function scheduleNightlyNotification() {
+  if (Notification.permission !== 'granted') return;
+
+  // Calcular cuántos ms faltan para las 20:00 de hoy (o mañana si ya pasó)
+  const now = new Date();
+  const target = new Date();
+  target.setHours(20, 0, 0, 0);
+  if (now >= target) target.setDate(target.getDate() + 1); // ya pasó las 20hs, programar para mañana
+
+  const msUntil = target - now;
+
+  // Guardar el timeout id para no duplicar
+  if (window._notifTimeout) clearTimeout(window._notifTimeout);
+
+  window._notifTimeout = setTimeout(async () => {
+    await fireNightlyNotification();
+    // Reprogramar para el día siguiente
+    scheduleNightlyNotification();
+  }, msUntil);
+
+  console.log(`Notificación programada en ${Math.round(msUntil/1000/60)} minutos`);
+}
+
+async function fireNightlyNotification() {
+  const data = await loadData();
+  const tomorrow = getTomorrow();
+  const dow = tomorrow.getDay();
+  const materiasManiana = data.materias.filter(m => m.dias && m.dias.includes(dow));
+
+  if (materiasManiana.length === 0) return; // Sin clases mañana, no notificar
+
+  const dayName = DAYS_NAMES[dow];
+  const materiales = [];
+  const seen = new Set();
+  for (const m of materiasManiana) {
+    for (const mat of (m.materiales || [])) {
+      if (!seen.has(mat.toLowerCase())) { seen.add(mat.toLowerCase()); materiales.push(mat); }
+    }
+  }
+
+  const titulo = `🎒 ¡Prepará tu mochila!`;
+  const cuerpo = `Mañana (${dayName}) tenés ${materiasManiana.length} materia${materiasManiana.length > 1 ? 's' : ''}. No olvides: ${materiales.slice(0,3).join(', ')}${materiales.length > 3 ? '...' : ''}.`;
+
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+    navigator.serviceWorker.controller.postMessage({
+      type: 'SHOW_NOTIFICATION', titulo, cuerpo
+    });
+  } else {
+    new Notification(titulo, { body: cuerpo, icon: '/icons/icon-192.png' });
+  }
+}
+
+function confirmLogout() {
+  if (confirm('¿Cerrar sesión?')) {
+    clearSession();
+    currentUser = null;
+    document.getElementById('login-screen').classList.add('visible');
+    document.getElementById('login-user').value = '';
+    document.getElementById('login-pass').value = '';
+    showLoginError('');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('login-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('login-user').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('login-pass').focus(); });
+});
+
+// ── CACHE LOCAL (para offline parcial) ──
+const cache = { materias: null, tareas: null, olvidos: null };
+
+async function loadData() {
+  if (!currentUser) return { materias: [], tareas: [], olvidos: [] };
+  try {
+    const [materias, tareas, olvidos] = await Promise.all([
+      sb.get('materias', `user_id=eq.${currentUser.id}&order=created_at.asc`),
+      sb.get('tareas', `user_id=eq.${currentUser.id}&order=fecha.asc`),
+      sb.get('olvidos', `user_id=eq.${currentUser.id}&order=fecha.desc&limit=100`),
+    ]);
+    cache.materias = materias || [];
+    cache.tareas = tareas || [];
+    cache.olvidos = olvidos || [];
+    return { materias: cache.materias, tareas: cache.tareas, olvidos: cache.olvidos };
+  } catch(e) {
+    // Offline: usar caché
+    return { materias: cache.materias||[], tareas: cache.tareas||[], olvidos: cache.olvidos||[] };
+  }
+}
+
+function uid() { return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+// ══════════════════════════════════════════
+//  NAVEGACIÓN
+// ══════════════════════════════════════════
+function goTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.getElementById('nav-' + page).classList.add('active');
+  render(page);
+}
+
+function render(page) {
+  if (page === 'home') renderHome();
+  else if (page === 'tareas') renderTareas();
+  else if (page === 'horario') renderHorario();
+  else if (page === 'materias') renderMaterias();
+}
+
+function showLoading(containerId) {
+  document.getElementById(containerId).innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-soft);font-weight:600;font-size:14px;">Cargando...</div>`;
+}
+
+// ══════════════════════════════════════════
+//  HOME — QUÉ LLEVAR MAÑANA
+// ══════════════════════════════════════════
+function getTomorrow() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  if (d.getDay() === 6) d.setDate(d.getDate() + 2);
+  if (d.getDay() === 0) d.setDate(d.getDate() + 1);
+  return d;
+}
+
+async function renderHome() {
+  showLoading('home-content');
+  const data = await loadData();
+  const tomorrow = getTomorrow();
+  const dow = tomorrow.getDay(); // 1=Lu ... 5=Vi
+  const dayName = DAYS_NAMES[dow];
+  const dateStr = tomorrow.toLocaleDateString('es-UY', { day: 'numeric', month: 'long' });
+
+  // Materias del día siguiente
+  const materiasManiana = data.materias.filter(m => m.dias && m.dias.includes(dow));
+
+  // Materiales únicos
+  const materialMap = {};
+  for (const m of materiasManiana) {
+    for (const mat of (m.materiales || [])) {
+      const key = mat.toLowerCase().trim();
+      if (!materialMap[key]) materialMap[key] = { name: mat, subjects: [] };
+      materialMap[key].subjects.push(m.nombre);
+    }
+  }
+  const uniqueMaterials = Object.values(materialMap);
+
+  // Tareas para mañana o vencidas
+  const tomorrowStr = tomorrow.toISOString().slice(0,10);
+  const tareasUrgentes = data.tareas.filter(t => !t.done && t.fecha <= tomorrowStr);
+
+  // Olvidos frecuentes (advertencias)
+  const warnings = getForgetWarnings(data);
+
+  let html = '';
+
+  // Hero
+  html += `<div class="hero">
+    <div class="hero-label">Preparate para</div>
+    <div class="hero-day">${dayName}<br>${dateStr}</div>
+    <div class="hero-count">${materiasManiana.length} materia${materiasManiana.length !== 1 ? 's' : ''} · ${uniqueMaterials.length} material${uniqueMaterials.length !== 1 ? 'es' : ''}</div>
+  </div>`;
+
+  // Advertencias de olvidos frecuentes
+  if (warnings.length > 0) {
+    html += `<div class="card" style="border-left: 4px solid var(--yellow);">
+      <div style="font-weight:800;font-size:13px;color:var(--yellow);margin-bottom:8px;">⚠️ Atención — solés olvidar esto</div>`;
+    for (const w of warnings) {
+      html += `<div style="font-size:13px;font-weight:600;padding:4px 0;color:var(--text);">• ${w.material} <span style="color:var(--text-soft)">(${w.subject})</span> — ${w.count}x en los últimos 30 días</div>`;
+    }
+    html += `</div>`;
+  }
+
+  // Materias mañana
+  if (materiasManiana.length === 0) {
+    html += `<div class="empty"><div class="empty-icon">🏖️</div><div class="empty-text">¡No tenés clases mañana!</div></div>`;
+  } else {
+    html += `<div class="section-title">📚 Materias del día</div>`;
+    html += `<div class="card">`;
+    for (const m of materiasManiana) {
+      const horario = m.hora_inicio ? `${m.hora_inicio}${m.hora_fin ? ' – ' + m.hora_fin : ''}` : '';
+      html += `<div class="subject-row">
+        ${m.profesor_foto ? `<img src="${m.profesor_foto}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--border);flex-shrink:0;">` : `<div class="subject-dot" style="background:${m.color}"></div>`}
+        <div style="flex:1">
+          <div class="subject-name">${m.nombre}</div>
+          ${m.profesor_nombre ? `<div style="font-size:11px;color:var(--text-soft);font-weight:700;">👨‍🏫 ${m.profesor_nombre}</div>` : ''}
+          ${horario ? `<div style="font-size:11px;color:var(--text-soft);font-weight:700;">🕐 ${horario}</div>` : ''}
+        </div>
+      </div>`;
+    }
+    html += `</div>`;
+
+    // Resumen de materiales
+    html += `<div class="section-title">🎒 Qué llevás</div>`;
+    html += `<div class="card">`;
+    if (uniqueMaterials.length === 0) {
+      html += `<div style="font-size:13px;color:var(--text-soft);font-weight:600;text-align:center;padding:10px 0;">Sin materiales cargados. Agregá en Materias.</div>`;
+    } else {
+      for (const mat of uniqueMaterials) {
+        const icon = getMaterialIcon(mat.name);
+        html += `<div class="summary-item">
+          <div class="summary-icon">${icon}</div>
+          <div style="flex:1">
+            <div class="summary-name">${mat.name}</div>
+            <div class="summary-for">${mat.subjects.join(', ')}</div>
+          </div>
+        </div>`;
+      }
+    }
+    html += `</div>`;
+
+    // Botón olvidé algo
+    html += `<button class="btn secondary full" onclick="openOlvido()" style="margin-bottom:8px;">😬 Olvidé algo hoy</button>`;
+    html += `<button class="btn secondary full" onclick="testNotification()" style="margin-bottom:12px;font-size:12px;opacity:0.7;">🔔 Probar notificación</button>`;
+  }
+
+  // Tareas urgentes
+  if (tareasUrgentes.length > 0) {
+    html += `<div class="section-title">⚡ Tareas urgentes</div>`;
+    html += `<div class="card">`;
+    for (const t of tareasUrgentes) {
+      const m = data.materias.find(x => x.id === t.materia_id);
+      html += `<div class="task-item">
+        <div class="task-info">
+          <div class="task-title">${t.titulo}</div>
+          <div class="task-meta">${m ? m.nombre : ''}</div>
+          <span class="task-due urgent">Entrega: ${formatDate(t.fecha)}</span>
+        </div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  document.getElementById('home-content').innerHTML = html;
+}
+
+function getMaterialIcon(name) {
+  const n = name.toLowerCase();
+  if (n.includes('calculadora')) return '🔢';
+  if (n.includes('libro')) return '📖';
+  if (n.includes('cuaderno') || n.includes('carpeta')) return '📓';
+  if (n.includes('lapiz') || n.includes('lápiz') || n.includes('birome') || n.includes('bolígrafo')) return '✏️';
+  if (n.includes('regla')) return '📏';
+  if (n.includes('compás') || n.includes('compas')) return '🔵';
+  if (n.includes('mapa') || n.includes('atlas')) return '🗺️';
+  if (n.includes('diccionario')) return '📚';
+  if (n.includes('tijera')) return '✂️';
+  if (n.includes('pegamento') || n.includes('cola')) return '🧴';
+  return '📦';
+}
+
+function getForgetWarnings(data) {
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+  const counts = {};
+  for (const o of (data.olvidos || [])) {
+    if (new Date(o.fecha) < thirtyDaysAgo) continue;
+    const key = `${o.material}|||${o.subject}`;
+    counts[key] = (counts[key] || 0) + 1;
+  }
+  return Object.entries(counts)
+    .filter(([,c]) => c >= 2)
+    .map(([k,c]) => { const [material,subject] = k.split('|||'); return {material,subject,count:c}; })
+    .sort((a,b) => b.count - a.count);
+}
+
+// ══════════════════════════════════════════
+//  TAREAS
+// ══════════════════════════════════════════
+async function renderTareas() {
+  showLoading('tareas-content');
+  const data = await loadData();
+  const today = new Date().toISOString().slice(0,10);
+  const tomorrow = getTomorrow().toISOString().slice(0,10);
+
+  const pendientes = data.tareas.filter(t => !t.done).sort((a,b) => a.fecha.localeCompare(b.fecha));
+  const completadas = data.tareas.filter(t => t.done);
+  let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div class="section-title" style="margin:0">Mis tareas</div>
+    <button class="btn small" onclick="openModalTarea()">+ Nueva</button>
+  </div>`;
+
+  if (pendientes.length === 0 && completadas.length === 0) {
+    html += `<div class="empty"><div class="empty-icon">✅</div><div class="empty-text">Sin tareas pendientes.<br>¡Todo al día!</div></div>`;
+  } else {
+    if (pendientes.length > 0) {
+      html += `<div class="card">`;
+      for (const t of pendientes) {
+        const m = data.materias.find(x => x.id === t.materia_id);
+        const dueClass = t.fecha <= today ? 'urgent' : (t.fecha <= tomorrow ? 'soon' : 'ok');
+        const dueLabel = t.fecha <= today ? '🔴 Vencida' : (t.fecha <= tomorrow ? '🟡 Mañana' : '🟢 ' + formatDate(t.fecha));
+        const dotColor = m ? m.color : '#999';
+        html += `<div class="task-item">
+          <div class="task-check" data-toggle-id="${t.id}"></div>
+          <div class="task-info">
+            <div class="task-title">${t.titulo}</div>
+            <div class="task-meta" style="display:flex;align-items:center;gap:5px;">
+              <span style="width:8px;height:8px;border-radius:50%;background:${dotColor};display:inline-block"></span>
+              ${m ? m.nombre : 'Sin materia'}
+            </div>
+            <span class="task-due ${dueClass}">${dueLabel}</span>
+          </div>
+          <button data-delete-task-id="${t.id}" style="background:none;border:none;cursor:pointer;font-size:16px;color:var(--text-soft);padding:4px;">🗑</button>
+        </div>`;
+      }
+      html += `</div>`;
+    }
+
+    if (completadas.length > 0) {
+      html += `<div class="section-title" style="margin-top:16px;">✅ Completadas (${completadas.length})</div>`;
+      html += `<div class="card">`;
+      for (const t of completadas) {
+        const m = data.materias.find(x => x.id === t.materia_id);
+        html += `<div class="task-item">
+          <div class="task-check done" data-toggle-id="${t.id}">✓</div>
+          <div class="task-info">
+            <div class="task-title done">${t.titulo}</div>
+            <div class="task-meta">${m ? m.nombre : ''}</div>
+          </div>
+          <button data-delete-task-id="${t.id}" style="background:none;border:none;cursor:pointer;font-size:16px;color:var(--text-soft);padding:4px;">🗑</button>
+        </div>`;
+      }
+      html += `</div>`;
+    }
+  }
+
+  document.getElementById('tareas-content').innerHTML = html;
+
+  // Event delegation para toggle y borrar tareas
+  document.getElementById('tareas-content').addEventListener('click', e => {
+    const toggleBtn = e.target.closest('[data-toggle-id]');
+    const deleteBtn = e.target.closest('[data-delete-task-id]');
+    if (toggleBtn) toggleTask(toggleBtn.dataset.toggleId);
+    if (deleteBtn) deleteTask(deleteBtn.dataset.deleteTaskId);
+  });
+}
+
+async function openModalTarea() {
+  const data = await loadData();
+  const sel = document.getElementById('input-tarea-materia');
+  sel.innerHTML = data.materias.map(m => `<option value="${m.id}">${m.nombre}</option>`).join('');
+  if (data.materias.length === 0) sel.innerHTML = '<option value="">Primero agregá materias</option>';
+  const tomorrow = getTomorrow().toISOString().slice(0,10);
+  document.getElementById('input-tarea-fecha').value = tomorrow;
+  document.getElementById('input-tarea-titulo').value = '';
+  document.getElementById('modal-tarea').classList.add('open');
+}
+
+async function saveTarea() {
+  const titulo = document.getElementById('input-tarea-titulo').value.trim();
+  const materiaId = document.getElementById('input-tarea-materia').value;
+  const fecha = document.getElementById('input-tarea-fecha').value;
+  if (!titulo || !fecha) return alert('Completá el título y la fecha.');
+  try {
+    await sb.post('tareas', { titulo, materia_id: materiaId || null, fecha, done: false, user_id: currentUser.id });
+    cache.tareas = null;
+    closeModal('modal-tarea');
+    renderTareas();
+  } catch(e) { alert('Error al guardar. Verificá tu conexión.'); }
+}
+
+async function toggleTask(id) {
+  const t = (cache.tareas||[]).find(x => x.id === id);
+  if (!t) return;
+  try {
+    await sb.patch('tareas', `id=eq.${id}`, { done: !t.done });
+    cache.tareas = null;
+    renderTareas();
+  } catch(e) { alert('Error al actualizar.'); }
+}
+
+async function deleteTask(id) {
+  try {
+    await sb.delete('tareas', `id=eq.${id}`);
+    cache.tareas = null;
+    renderTareas();
+  } catch(e) { alert('Error al eliminar.'); }
+}
+
+// ══════════════════════════════════════════
+//  HORARIO
+// ══════════════════════════════════════════
+async function renderHorario() {
+  showLoading('horario-content');
+  const data = await loadData();
+  let html = `<div class="section-title">Horario semanal</div>`;
+
+  const days = [1,2,3,4,5];
+  for (const d of days) {
+    const materiasDay = data.materias
+      .filter(m => m.dias && m.dias.includes(d))
+      .sort((a,b) => (a.hora_inicio || '99:99').localeCompare(b.hora_inicio || '99:99'));
+    html += `<div style="margin-bottom:4px;">
+      <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--text-soft);margin:12px 0 6px;">${DAYS_NAMES[d]}</div>`;
+    if (materiasDay.length === 0) {
+      html += `<div style="font-size:13px;color:var(--text-soft);font-weight:600;padding:8px 0;">Sin clases</div>`;
+    } else {
+      html += `<div class="card" style="padding:8px 14px;">`;
+      for (const m of materiasDay) {
+        const horario = m.hora_inicio ? `${m.hora_inicio}${m.hora_fin ? ' – ' + m.hora_fin : ''}` : '';
+        html += `<div class="subject-row">
+          <div class="subject-dot" style="background:${m.color}"></div>
+          <div style="flex:1">
+            <div class="subject-name">${m.nombre}</div>
+            ${horario ? `<div style="font-size:11px;color:var(--text-soft);font-weight:700;">🕐 ${horario}</div>` : ''}
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:140px;">`;
+        for (const mat of (m.materiales || []).slice(0,2)) {
+          html += `<span class="chip">${mat}</span>`;
+        }
+        if ((m.materiales || []).length > 2) {
+          html += `<span class="chip">+${m.materiales.length - 2}</span>`;
+        }
+        html += `</div></div>`;
+      }
+      html += `</div>`;
+    }
+    html += `</div>`;
+  }
+
+  document.getElementById('horario-content').innerHTML = html;
+}
+
+// ══════════════════════════════════════════
+//  MATERIAS
+// ══════════════════════════════════════════
+async function renderMaterias() {
+  showLoading('materias-content');
+  const data = await loadData();
+  let html = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div class="section-title" style="margin:0">Mis materias</div>
+    <button class="btn small" onclick="openModalMateria()">+ Nueva</button>
+  </div>`;
+
+  if (data.materias.length === 0) {
+    html += `<div class="empty"><div class="empty-icon">📚</div><div class="empty-text">Aún no agregaste materias.<br>¡Empezá agregando la primera!</div></div>`;
+    html += `<button class="btn full" onclick="openModalMateria()">+ Agregar primera materia</button>`;
+  } else {
+    for (const m of data.materias) {
+      const daysStr = (m.dias || []).map(d => DAYS_SHORT[d]).join(', ');
+      html += `<div class="card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <div style="width:14px;height:14px;border-radius:50%;background:${m.color};flex-shrink:0"></div>
+          <div style="font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;flex:1">${m.nombre}</div>
+          ${m.profesor_foto ? `<img src="${m.profesor_foto}" style="width:32px;height:32px;border-radius:50%;object-fit:cover;border:2px solid var(--border);">` : ''}
+          <button data-edit-id="${m.id}" style="background:none;border:none;cursor:pointer;font-size:16px;">✏️</button>
+          <button data-delete-id="${m.id}" style="background:none;border:none;cursor:pointer;font-size:16px;">🗑</button>
+        </div>
+        ${m.profesor_nombre ? `<div style="font-size:12px;color:var(--text-soft);font-weight:700;margin-bottom:4px;">👨‍🏫 ${m.profesor_nombre}</div>` : ''}
+        <div style="font-size:12px;color:var(--text-soft);font-weight:700;margin-bottom:6px;">📅 ${daysStr || 'Sin días'}</div>
+        <div class="chips">`;
+      for (const mat of (m.materiales || [])) {
+        html += `<span class="chip">📦 ${mat}</span>`;
+      }
+      if ((m.materiales || []).length === 0) {
+        html += `<span class="chip" style="opacity:0.5">Sin materiales</span>`;
+      }
+      html += `</div></div>`;
+    }
+  }
+
+  // Estadísticas de olvidos
+  if ((data.olvidos || []).length > 0) {
+    const warnings = getForgetWarnings(data);
+    html += `<div class="section-title" style="margin-top:20px;">📊 Olvidos registrados</div>`;
+    html += `<div class="card">`;
+    for (const o of data.olvidos.slice(-8).reverse()) {
+      const fecha = new Date(o.fecha).toLocaleDateString('es-UY', { day:'numeric', month:'short' });
+      html += `<div class="forgotten-row">
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:700">${o.material}</div>
+          <div style="font-size:11px;color:var(--text-soft);font-weight:600">${o.subject}</div>
+        </div>
+        <span class="warn-badge">${fecha}</span>
+      </div>`;
+    }
+    html += `</div>`;
+
+    if (warnings.length > 0) {
+      html += `<div class="card" style="border-left:4px solid var(--red);">
+        <div style="font-weight:800;font-size:13px;color:var(--red);margin-bottom:8px;">🔴 Olvidos frecuentes</div>`;
+      for (const w of warnings) {
+        html += `<div style="font-size:13px;font-weight:600;padding:4px 0;">${w.material} <span style="color:var(--text-soft)">(${w.subject})</span> — <span class="danger-badge">${w.count}x</span></div>`;
+      }
+      html += `</div>`;
+    }
+  }
+
+  document.getElementById('materias-content').innerHTML = html;
+
+  // Event delegation para editar y borrar materias
+  document.getElementById('materias-content').addEventListener('click', e => {
+    const editBtn = e.target.closest('[data-edit-id]');
+    const deleteBtn = e.target.closest('[data-delete-id]');
+    if (editBtn) openModalMateria(editBtn.dataset.editId);
+    if (deleteBtn) deleteMateria(deleteBtn.dataset.deleteId);
+  });
+}
+
+let selectedColor = COLORS[5];
+let selectedDays = [];
+let editingId = null;
+
+function openModalMateria(id) {
+  editingId = id || null;
+
+  // Render color options
+  const colorsHtml = COLORS.map(c =>
+    `<div class="color-opt ${c === selectedColor ? 'selected' : ''}" style="background:${c}" data-color="${c}" onclick="selectColor(this,'${c}')"></div>`
+  ).join('');
+  document.getElementById('color-options').innerHTML = colorsHtml;
+
+  if (id) {
+    const m = (cache.materias || []).find(x => x.id === id);
+    if (!m) return alert('No se encontró la materia. Recargá la página.');
+    document.getElementById('input-materia-nombre').value = m.nombre;
+    document.getElementById('input-materia-materiales').value = (m.materiales || []).join('\n');
+    document.getElementById('input-materia-hora-inicio').value = m.hora_inicio || '';
+    document.getElementById('input-materia-hora-fin').value = m.hora_fin || '';
+    document.getElementById('input-materia-profesor').value = m.profesor_nombre || '';
+    document.getElementById('input-materia-foto').value = '';
+    document.getElementById('input-materia-camara').value = '';
+    const preview = document.getElementById('preview-foto-profe');
+    preview.innerHTML = m.profesor_foto ? `<img src="${m.profesor_foto}" style="width:100%;height:100%;object-fit:cover;">` : '👤';
+    selectedColor = m.color;
+    selectedDays = [...(m.dias || [])];
+    document.getElementById('modal-materia-title').textContent = 'Editar materia';
+  } else {
+    document.getElementById('input-materia-nombre').value = '';
+    document.getElementById('input-materia-materiales').value = '';
+    document.getElementById('input-materia-hora-inicio').value = '';
+    document.getElementById('input-materia-hora-fin').value = '';
+    document.getElementById('input-materia-profesor').value = '';
+    document.getElementById('input-materia-foto').value = '';
+    document.getElementById('input-materia-camara').value = '';
+    document.getElementById('preview-foto-profe').innerHTML = '👤';
+    selectedColor = COLORS[5];
+    selectedDays = [];
+    document.getElementById('modal-materia-title').textContent = 'Nueva materia';
+  }
+
+  // Update color selection
+  document.querySelectorAll('.color-opt').forEach(el => {
+    el.classList.toggle('selected', el.dataset.color === selectedColor);
+  });
+
+  // Update day buttons
+  document.querySelectorAll('.day-btn').forEach(btn => {
+    btn.classList.toggle('selected', selectedDays.includes(parseInt(btn.dataset.day)));
+  });
+
+  document.getElementById('modal-materia').classList.add('open');
+}
+
+function selectColor(el, color) {
+  selectedColor = color;
+  document.querySelectorAll('.color-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function toggleDay(btn) {
+  const d = parseInt(btn.dataset.day);
+  if (selectedDays.includes(d)) selectedDays = selectedDays.filter(x => x !== d);
+  else selectedDays.push(d);
+  btn.classList.toggle('selected');
+}
+
+function previewFoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('preview-foto-profe').innerHTML =
+      `<img src="${e.target.result}" style="width:100%;height:100%;object-fit:cover;">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function uploadFotoProfe(file, materiaId) {
+  const ext = file.name.split('.').pop();
+  const path = `${currentUser.id}/${materiaId}.${ext}`;
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/fotos-profes/${path}`, {
+    method: 'POST',
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Content-Type': file.type,
+      'x-upsert': 'true'
+    },
+    body: file
+  });
+  if (!res.ok) throw new Error('Error subiendo foto');
+  return `${SUPABASE_URL}/storage/v1/object/public/fotos-profes/${path}`;
+}
+
+async function saveMateria() {
+  const nombre = document.getElementById('input-materia-nombre').value.trim();
+  if (!nombre) return alert('Escribí el nombre de la materia.');
+  const materialesRaw = document.getElementById('input-materia-materiales').value;
+  const materiales = materialesRaw.split('\n').map(x => x.trim()).filter(Boolean);
+  const hora_inicio = document.getElementById('input-materia-hora-inicio').value || null;
+  const hora_fin = document.getElementById('input-materia-hora-fin').value || null;
+  const profesor_nombre = document.getElementById('input-materia-profesor').value.trim() || null;
+  const fotoFile = document.getElementById('input-materia-foto').files[0] ||
+                   document.getElementById('input-materia-camara').files[0];
+
+  try {
+    const payload = { nombre, color: selectedColor, dias: selectedDays, materiales, hora_inicio, hora_fin, profesor_nombre };
+
+    let savedId = editingId;
+    if (editingId) {
+      await sb.patch('materias', `id=eq.${editingId}`, payload);
+    } else {
+      const created = await sb.post('materias', { ...payload, user_id: currentUser.id });
+      savedId = created[0].id;
+    }
+
+    // Subir foto si se eligió una
+    if (fotoFile && savedId) {
+      const fotoUrl = await uploadFotoProfe(fotoFile, savedId);
+      await sb.patch('materias', `id=eq.${savedId}`, { profesor_foto: fotoUrl });
+    }
+
+    cache.materias = null;
+    closeModal('modal-materia');
+    renderMaterias();
+  } catch(e) {
+    console.error(e);
+    alert('Error al guardar. Verificá tu conexión.');
+  }
+}
+
+async function deleteMateria(id) {
+  if (!confirm('¿Eliminar esta materia?')) return;
+  try {
+    await sb.delete('materias', `id=eq.${id}`);
+    cache.materias = null;
+    renderMaterias();
+  } catch(e) { alert('Error al eliminar.'); }
+}
+
+// ══════════════════════════════════════════
+//  OLVIDOS
+// ══════════════════════════════════════════
+async function openOlvido() {
+  const data = await loadData();
+  const tomorrow = getTomorrow();
+  const dow = tomorrow.getDay();
+  const materiasManiana = data.materias.filter(m => m.dias && m.dias.includes(dow));
+
+  let html = '';
+  if (materiasManiana.length === 0) {
+    html = '<p style="color:var(--text-soft);font-size:13px;">No tenés materias cargadas para mañana.</p>';
+  } else {
+    for (const m of materiasManiana) {
+      html += `<div style="margin-bottom:14px;">
+        <div style="font-size:13px;font-weight:800;color:${m.color};margin-bottom:6px;">${m.nombre}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">`;
+      for (const mat of (m.materiales || [])) {
+        html += `<button class="chip" style="cursor:pointer;" onclick="registerOlvido('${mat}','${m.nombre}',this)">${mat}</button>`;
+      }
+      html += `</div></div>`;
+    }
+  }
+
+  document.getElementById('olvido-list').innerHTML = html;
+  document.getElementById('modal-olvido').classList.add('open');
+}
+
+async function registerOlvido(material, subject, btn) {
+  try {
+    await sb.post('olvidos', { material, subject, user_id: currentUser.id });
+    cache.olvidos = null;
+    btn.style.background = 'var(--red-light)';
+    btn.style.borderColor = 'var(--red)';
+    btn.style.color = 'var(--red)';
+    btn.textContent = '✓ ' + material;
+  } catch(e) { alert('Error al registrar.'); }
+}
+
+function testNotification() {
+  if (Notification.permission !== 'granted') {
+    alert('Primero tenés que aceptar los permisos de notificación. Recargá la app y aceptá cuando te pregunte.');
+    return;
+  }
+  fireNightlyNotification();
+}
+
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('open'); });
+});
+
+// ══════════════════════════════════════════
+//  UTILIDADES
+// ══════════════════════════════════════════
+function formatDate(dateStr) {
+  const [y,m,d] = dateStr.split('-');
+  const date = new Date(y, m-1, d);
+  return date.toLocaleDateString('es-UY', { day: 'numeric', month: 'short' });
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+(function init() {
+  const session = getSession();
+  if (session && session.id && session.username) {
+    currentUser = session;
+    enterApp(session);
+  }
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => {
+          console.log('SW registrado ✓');
+          // Forzar actualización inmediata si hay nueva versión
+          reg.update();
+          reg.addEventListener('updatefound', () => {
+            const newWorker = reg.installing;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                // Hay versión nueva — recargar automáticamente
+                window.location.reload();
+              }
+            });
+          });
+        })
+        .catch(e => console.log('SW error:', e));
+    });
+  }
+</script>
+</body>
+</html>
